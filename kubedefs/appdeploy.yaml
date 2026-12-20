@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vproapp
+  labels:
+    app: vproapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vproapp
+  template:
+    metadata:
+      labels:
+        app: vproapp
+    spec:
+      containers:
+      - name: vproapp
+        image: kamat6722/vprofileapp
+        ports:
+        - containerPort: 8080
+          name: vproapp-port
+      initContainers:
+        - name: wait-for-dependencies
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z vpromq01 5672; do
+                echo "Waiting for RabbitMQ...";
+                sleep 2;
+              done;
+              until nc -z vprocache01 11211; do
+                echo "Waiting for Memcached...";
+                sleep 2;
+              done;
+              until nc -z vprodb 3306; do
+                echo "Waiting for SQL DB...";
+                sleep 2;
+              done;
+              echo "All dependencies are up!";
+
+
+      

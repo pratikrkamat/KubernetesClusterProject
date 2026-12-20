@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: vpromq01
+spec:
+  type: ClusterIP  # Optional, as this is the default
+  selector:
+    app: vpromq   # Routes traffic to Pods with this label
+  ports:
+    - protocol: TCP
+      port: 5672         # Port exposed by the Service inside the cluster
+      targetPort: vpromq-port # Port the application listens on inside the Pod

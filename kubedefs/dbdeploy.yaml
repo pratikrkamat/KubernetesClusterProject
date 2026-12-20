@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vprodb #deployment name
+spec:
+  replicas: 2
+  selector: #Deployment Selector 
+    matchLabels:
+      app: vprodb  ##Pod name from which the deployment talks to POD 
+  template:
+    metadata:
+      labels: #Pod label
+        app: vprodb ##Pod name when it gets created
+    spec:
+      containers:
+      - name: vprodb
+        image: kamat6722/vprofiledb
+        ports:
+        - containerPort: 3306
+          name: vprodb-port
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+          secretKeyRef:
+            name: app-secret
+            key: db-pass
+        volumeMounts:
+        - name: db-storage          
+          mountPath: /var/lib/mysql
+      volumes:
+      - name: db-storage              # Arbitrary name used to link volume to mount
+        persistentVolumeClaim:
+        claimName: db-pv-claim 
+      initContainers:
+      - name: db-init
+        image: busybox:latest
+        args: ["rm","-rf","/var/lib/mysql/lost+found"]
+        volumeMounts:
+          - name: db-storage
+            mountPath: /var/lib/mysql
