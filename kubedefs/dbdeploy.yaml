@@ -21,16 +21,16 @@ spec:
         env:
         - name: MYSQL_ROOT_PASSWORD
           valueFrom:
-          secretKeyRef:
-            name: app-secret
-            key: db-pass
+            secretKeyRef:
+              name: app-secret
+              key: db-pass
         volumeMounts:
         - name: db-storage          
           mountPath: /var/lib/mysql
       volumes:
       - name: db-storage              # Arbitrary name used to link volume to mount
         persistentVolumeClaim:
-        claimName: db-pv-claim 
+          claimName: db-pv-claim 
       initContainers:
       - name: db-init
         image: busybox:latest
